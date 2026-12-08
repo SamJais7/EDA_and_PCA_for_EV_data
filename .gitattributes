@@ -1,0 +1,4 @@
+*.pbf filter=lfs diff=lfs merge=lfs -text
+*.gpkg filter=lfs diff=lfs merge=lfs -text
+Datasets/Electricity-Data/Points/india_electricity_final.csv filter=lfs diff=lfs merge=lfs -text
+Datasets/Electricity-Data/Transmission-Lines/india_transmission_lines.geojson filter=lfs diff=lfs merge=lfs -text
