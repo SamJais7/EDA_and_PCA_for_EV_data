@@ -13,9 +13,14 @@ This forecasting engine provides an **end-to-end, reproducible (`SEED = 42`), le
 
 ### Headline Numbers
 - **Historical Base (`2014-01` to `2026-05`):** **8,810,476** EVs across **149 consecutive months** (`282,601,547` total vehicles; `3.12%` cumulative EV penetration).
-- **Benchmark Winner (`18-month` holdout, `2024-12` → `2026-05`):** **Ensemble (Top-3 Mean)** — **Pooled wMAPE = `15.66%`**, **All-India wMAPE = `10.12%`**, **RMSE = `6,064.1`**, **R² = `0.9789`**, **+18.10% wMAPE improvement over Naive (`19.12%`)**.
+- **Benchmark Winner (`18-month` holdout, `2024-12` → `2026-05`):** **Ensemble (Top-3 Mean)** combining **`ETS (Holt-Winters)` + `Prophet` + `Drift`** — **Pooled wMAPE = `15.66%`**, **All-India wMAPE = `10.12%`**, **RMSE = `6,064.1`**, **R² = `0.9789`**, **+18.10% wMAPE improvement over Naive (`19.12%`)**.
 - **Base (`P50`) Stock Trajectory:** **`8.81M`** (May 2026) → **`14.16M`** (Dec 2027) → **`28.14M`** (Dec 2030; `24.97M–31.11M` range) → **`61.53M`** (Dec 2035; `50.48M–71.71M` range).
 - **Operational Coverage:** Forecasts all **36 States/UTs + All India** in **`12.3s`** with **0 runtime failures** and exact bottom-up reconciliation (`max |sum(states) - All India| = 1.16e-10`).
+
+### Models Beneath Every Ensemble Technique
+- **Benchmark `Ensemble (Top-3 Mean)` & `Ensemble (Top-3 Median)`:** Equal-weight mean / coordinate-wise median of **`ETS (Holt-Winters)`**, **`Prophet`**, and **`Drift`**.
+- **Production Tier-A / National Per-Entity Ensembles (`Top-2 Mean`):** For **`All India`** and each of the **`28` Tier A states**, the backtest ranks 5 candidates (`ETS_Free`, `ETS_Damped`, `Theta`, Optuna-tuned `Prophet`, and `Global_ML` = **Optuna-tuned `LightGBM`**) and averages the top 2 (e.g., `All India`: `ETS_Damped + Prophet`; `Uttar Pradesh`: `LightGBM + Theta`; `Maharashtra`: `ETS_Damped + LightGBM`; `Karnataka` & `Tamil Nadu`: `ETS_Free + ETS_Damped`).
+- **Tree-Based Internal Ensembles (Global ML):** `LightGBM` (`259` tuned / `300` base trees), `XGBoost` (`300` trees), and `Random Forest` (`200` trees) trained on the pooled lagged panel.
 
 ---
 

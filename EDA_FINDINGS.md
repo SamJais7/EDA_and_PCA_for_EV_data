@@ -110,6 +110,25 @@ Evaluated with **recursive multi-step forecasting** on the `18`-month test windo
   - `ETS`: `16.31% → 19.35%` wMAPE (`-18.63%` regression — single pooled Optuna params underperformed per-state auto ETS).
 - **Winner vs. Baseline:** `Ensemble (Top-3 Mean)` improved pooled wMAPE by **+18.10%** over the `Naive` baseline (`19.12%` → `15.66%`).
 
+### 5.1 Models Used Beneath Each Ensemble Technique
+| Ensemble Technique | Stage | Models Combined Beneath the Hood | Aggregation Rule |
+|---|---|---|---|
+| **`Ensemble (Top-3 Mean)`** *(Rank #1)* | Benchmark (Sec. 9–12) | **`ETS (Holt-Winters)`** + **`Prophet`** + **`Drift`** | Equal-weight arithmetic mean (`np.mean`) |
+| **`Ensemble (Top-3 Median)`** *(Rank #2)* | Benchmark (Sec. 9–12) | **`ETS (Holt-Winters)`** + **`Prophet`** + **`Drift`** | Coordinate-wise median (`np.median`) |
+| **Per-Entity Top-2 Ensembles** (`All India` + `28` Tier A States) | Production (Sec. 13) | Top 2 per-entity backtest winners from **`ETS_Free`**, **`ETS_Damped`**, **`Theta`**, **Optuna-tuned `Prophet`**, and **`Global_ML` (Optuna-tuned `LightGBM`)** | Equal-weight mean (`top_k_use = 2`), then `85%` saturation cap |
+| **Tree-Based Internal Ensembles** (`LightGBM`, `XGBoost`, `Random Forest`) | Benchmark & `Global_ML` (Sec. 9, 11, 13) | Pooled decision trees (`LGBMRegressor`: `259` tuned / `300` base trees; `XGBRegressor`: `300` trees; `RandomForestRegressor`: `200` trees) | Gradient boosting (`LightGBM`/`XGBoost`) or bagging (`Random Forest`) |
+
+**Exact Tier-A & National Top-2 Ensemble Pairings (`state_metrics.csv`, 29 Ensembled Entities):**
+- **`ETS_Damped + Prophet`** (`2`): `All India`, `Madhya Pradesh`
+- **`ETS_Free + ETS_Damped` / `ETS_Damped + ETS_Free`** (`8`): `Karnataka`, `Tamil Nadu`, `Rajasthan`, `Odisha`, `West Bengal`, `Jharkhand`, `Chandigarh`, `Manipur`
+- **`Prophet + ETS_Free`** (`4`): `Delhi`, `Kerala`, `Assam`, `Andhra Pradesh`
+- **`Global_ML (Optuna LightGBM) + Theta`** (`5`): `Uttar Pradesh`, `Gujarat`, `Punjab`, `Tripura`, `Jammu and Kashmir`
+- **`ETS_Damped + Global_ML (Optuna LightGBM)`** (`2`): `Maharashtra`, `Chhattisgarh`
+- **`Theta + ETS_Damped`** (`3`): `Bihar`, `Goa`, `DNH and DD`
+- **`Prophet + Theta` / `Theta + Prophet`** (`3`): `Uttarakhand`, `Puducherry`, `Himachal Pradesh`
+- **`Global_ML (Optuna LightGBM) + Prophet`** (`2`): `Haryana`, `Meghalaya`
+- *(Tier B `4` states, Tier C `3` UTs, and Tier D `Telangana` use a single model without ensembling.)*
+
 ---
 
 ## 6. Tiered All-State Forecasts (`2026-06` – `2035-12`)
